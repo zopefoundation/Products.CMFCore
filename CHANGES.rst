@@ -32,6 +32,12 @@ Products.CMFCore Changelog
   instead of an ``unindex`` of the old path followed by an ``index``.
 
 
+- Add support for Python 3.15.
+
+- Drop support for Python 3.10.
+
+- Decorated relevant methods with ``@zpublish(True)`` to integrate with ZPublisher.
+
 3.9 (2026-03-23)
 ----------------
 
