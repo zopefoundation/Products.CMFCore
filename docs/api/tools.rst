@@ -73,6 +73,9 @@ List those in the optional ``contextless_indexes`` lines property of
     </property>
    </object>
 
+No index is skipped for a renamed object itself, because its id can be part of
+any index.
+
 
 
 .. _content_type_registry:

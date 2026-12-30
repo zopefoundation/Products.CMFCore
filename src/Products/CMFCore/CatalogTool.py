@@ -350,7 +350,7 @@ class CatalogTool(UniqueObject, ZCatalog, ActionProviderBase):
         Updates the modification date of the object, remaps the catalog
         entry at 'old_path' to the object's new path, then reindexes all
         indexes except the ones listed in the optional 'contextless_indexes'
-        property.
+        property.  If the id of the object has changed, no index is skipped.
 
         Returns False, leaving the catalog and the object untouched, if
         'old_path' is not cataloged.
@@ -380,8 +380,12 @@ class CatalogTool(UniqueObject, ZCatalog, ActionProviderBase):
         cat.paths[rid] = new_path
         del cat.uids[old_path]
 
+        # A new id can be part of any index, like SearchableText in Plone, so
+        # only objects that keep their id can skip indexes.
+        keeps_id = old_path.split('/')[-1] == new_path.split('/')[-1]
         contextless = self.getProperty('contextless_indexes', None) or ()
-        idxs = [i for i in self.indexes() if i not in contextless]
+        idxs = [i for i in self.indexes()
+                if not keeps_id or i not in contextless]
         if idxs:
             # An empty list would mean "all indexes".
             self.reindexObject(object, idxs=idxs, update_metadata=1)

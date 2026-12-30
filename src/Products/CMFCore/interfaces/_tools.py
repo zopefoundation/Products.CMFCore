@@ -419,7 +419,8 @@ class ICatalogTool(Interface):
         CatalogTool updates the modification date of the object, remaps
         the catalog entry at 'old_path' to the object's new path, then
         reindexes all indexes except the ones listed in the optional
-        'contextless_indexes' lines property of the catalog.
+        'contextless_indexes' lines property of the catalog.  If the id of
+        the object has changed, no index is skipped.
 
         This method is optional: catalogs that do not provide it get the
         plain 'unindexObject' / 'indexObject' calls.

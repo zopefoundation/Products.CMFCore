@@ -738,13 +738,44 @@ class CatalogToolMoveTests(SecurityTest):
         ob.title = 'New'  # changed without reindexing
         transaction.savepoint(optimistic=True)
 
+        cookie = self.folder.manage_cutObjects(ids=['foo'])
+        self.sub.manage_pasteObjects(cookie)
+
+        path = '/bar/site/folder/sub/foo'
+        self.assertEqual(self._catalogedPaths(), [path])
+        self.assertEqual(self._indexedValue('Title', path), 'Old')
+        self.assertEqual(self._indexedValue('path', path), path)
+
+    def test_rename_updates_contextless_indexes_of_renamed_object(self):
+        # The id can be part of an indexed text, like SearchableText in Plone.
+        self.ctool._setProperty('contextless_indexes', ('getId',), 'lines')
+        self._addContent()
+        processQueue()
+        transaction.savepoint(optimistic=True)
+
         self.folder.manage_renameObject('foo', 'baz')
 
         self.assertEqual(self._catalogedPaths(), ['/bar/site/folder/baz'])
-        self.assertEqual(self._indexedValue('Title', '/bar/site/folder/baz'),
-                         'Old')
         self.assertEqual(self._indexedValue('getId', '/bar/site/folder/baz'),
                          'baz')
+
+    def test_rename_skips_contextless_indexes_below_renamed_object(self):
+        self.ctool._setProperty('contextless_indexes', ('Title',), 'lines')
+        self.folder.all_meta_types = [
+            {'name': self.sub.meta_type, 'permission': 'View'}]
+        self.sub._setObject('foo', ModifiableDummyContent('foo', catalog=1))
+        self.sub.foo.title = 'Old'
+        self.sub.foo.reindexObject()
+        processQueue()
+        self.sub.foo.title = 'New'  # changed without reindexing
+        transaction.savepoint(optimistic=True)
+
+        self.folder.manage_renameObject('sub', 'renamed')
+
+        path = '/bar/site/folder/renamed/foo'
+        self.assertEqual(self._catalogedPaths(), [path])
+        self.assertEqual(self._indexedValue('Title', path), 'Old')
+        self.assertEqual(self._indexedValue('path', path), path)
 
     def test_rename_with_pending_reindex(self):
         # A reindex queued before the rename must not create a second

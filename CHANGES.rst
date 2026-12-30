@@ -9,8 +9,9 @@ Products.CMFCore Changelog
   indexes are then reindexed, except the ones listed in the optional
   ``contextless_indexes`` lines property of ``portal_catalog``: indexes whose
   value does not depend on the object's location or security context, such as
-  ``SearchableText``, can be skipped this way.  The property can be set from a
-  GenericSetup ``catalog.xml``::
+  ``SearchableText``, can be skipped this way.  They are still reindexed for a
+  renamed object itself, because its id can be part of any index.  The property
+  can be set from a GenericSetup ``catalog.xml``::
 
     <property name="contextless_indexes" type="lines">
       <element value="SearchableText"/>
